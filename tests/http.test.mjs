@@ -39,8 +39,8 @@ test(
     // The landing page and the Chinese walkthrough must work offline, including seeking.
     for (const [file, type] of Object.entries({
       'scene.webp': 'image/webp',
-      'bloom.webp': 'image/webp',
-      'return.webp': 'image/webp',
+      'blue.webp': 'image/webp',
+      'green.webp': 'image/webp',
       'display.woff2': 'font/woff2',
       'latin.woff2': 'font/woff2',
       'mark.svg': 'image/svg+xml',

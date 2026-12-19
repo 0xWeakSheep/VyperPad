@@ -1,10 +1,7 @@
 import { useState } from 'react'
-import { IconStack2, IconBolt, IconMoon, IconPlanet, IconLeaf } from '@tabler/icons-react'
+import { marks, status } from './launch'
 import { mount, Field, Action, Info, Copy, form, left } from './common'
 import './theme.css'
-const marks = [IconBolt, IconLeaf, IconPlanet, IconMoon]
-const illustration = (r, t) => (r.sold === r.lots ? 1 : r.deadline <= t ? 2 : 0)
-const status = (r, t) => ['认购中', '已达标', '未达标'][illustration(r, t)]
 function Create({ write, run }) {
   const [logo, pick] = useState(1),
     [lots, setLots] = useState(10),
@@ -160,13 +157,10 @@ function Detail({ row: r, now, user, run, write }) {
 mount(
   {
     name: 'VyperPad',
-    icon: IconStack2,
     nav: '发起预售',
     list: '预售市场',
     sub: '代币发行',
-    illustration,
     duration: '00:40',
-    status,
     create: 'launch',
     help: [
       '设置份数和每份数量，合约会部署一个独立的 ERC-20 代币。每份固定为 0.01 测试 ETH。',

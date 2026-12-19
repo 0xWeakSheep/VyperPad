@@ -5,7 +5,6 @@ import {
   IconPlayerPlayFilled,
   IconPlayerPause,
   IconListDetails,
-  IconPlus,
   IconChevronDown,
   IconCopy,
   IconWallet,
@@ -17,7 +16,7 @@ import {
   IconCube,
 } from '@tabler/icons-react'
 import { Scene } from './scene.jsx'
-import { Story, plates } from './story.jsx'
+import { Home, Market } from './launch.jsx'
 import './style.css'
 export const people = ['林舟', '小满', '阿岚']
 export const short = (x) => x.slice(0, 6) + '…' + x.slice(-4)
@@ -150,7 +149,14 @@ export function mount(cfg, Create, Detail) {
       [tx, setTx] = useState(null)
     const [screen, setScreen] = useState(location.hash.slice(1) || 'home'),
       [clock, setClock] = useState(0)
-    const [chapter, selectChapter] = useState(0)
+    const [finish, paint] = useState(() => {
+      const saved = Number(localStorage.getItem('finish'))
+      return [0, 1, 2].includes(saved) ? saved : 0
+    })
+    function choose(value) {
+      paint(value)
+      localStorage.setItem('finish', String(value))
+    }
     const trailer = useRef(null)
     const { moving, system, toggle } = useMotion()
     const home = screen === 'home'
@@ -168,7 +174,6 @@ export function mount(cfg, Create, Detail) {
     const dialog = useRef(null),
       actor = state?.actor ?? +(sessionStorage.getItem('actor') || 0)
     function go(v) {
-      if (v === 'home') selectChapter(0)
       setClock(Date.now())
       location.hash = String(v)
       setScreen(String(v))
@@ -204,8 +209,8 @@ export function mount(cfg, Create, Detail) {
       }
       window.addEventListener('hashchange', hash)
       const timer = setInterval(() => {
-        if (!document.hidden && /^#(list|\d+)$/.test(location.hash)) setClock(Date.now())
-      }, 500)
+        if (!document.hidden && location.hash !== '#new') setClock(Date.now())
+      }, 1000)
       return () => {
         clearInterval(timer)
         window.removeEventListener('hashchange', hash)
@@ -237,8 +242,8 @@ export function mount(cfg, Create, Detail) {
     const row = state.rows.find((r) => String(r.id) === screen),
       isList = screen === 'list'
     const props = { state, actor, now, api, user, run, go, write, row, busy }
-    const Logo = cfg.icon
-    const scene = home ? chapter : row ? cfg.illustration(row, now) : 0
+    const artwork = { finish, choose, moving }
+    const launch = () => go('new')
     function market() {
       run(async () => {
         await refresh()
@@ -246,14 +251,14 @@ export function mount(cfg, Create, Detail) {
       })
     }
     return (
-      <div className={'app ' + (home ? 'home' : 'work') + (moving ? ' moving' : ' still')}>
-        <Scene moving={moving} file={plates[scene].file} />
+      <div
+        data-finish={finish}
+        className={'app ' + (home ? 'home' : 'work') + (moving ? ' moving' : ' still')}
+      >
         <header>
           <nav>
             <button className="brand" aria-label={cfg.name + ' 首页'} onClick={() => go('home')}>
-              <i>
-                <Logo size={24} stroke={2.2} />
-              </i>
+              <i aria-hidden="true" />
               {cfg.name}
             </button>
             <div className="menu">
@@ -268,13 +273,19 @@ export function mount(cfg, Create, Detail) {
               </button>
             </div>
             <div className="account">
+              <button className="watch" onClick={play} aria-label="观看演示">
+                <i>
+                  <IconPlayerPlayFilled size={11} />
+                </i>
+                观看演示 <small>{cfg.duration}</small>
+              </button>
               <button
                 className="guide"
                 aria-label="使用说明"
+                title="使用说明"
                 onClick={() => dialog.current.showModal()}
               >
-                <IconHelpCircle size={18} />
-                使用说明
+                <IconHelpCircle size={20} />
               </button>
               <div className="wallet">
                 <IconWallet size={18} />
@@ -308,26 +319,31 @@ export function mount(cfg, Create, Detail) {
         </header>
 
         {home ? (
-          <Story
-            index={chapter}
-            select={selectChapter}
-            launch={() => go('new')}
+          <Home
+            {...artwork}
+            launch={launch}
             market={market}
-            play={play}
-            duration={cfg.duration}
+            state={state}
+            now={now}
+            go={go}
             error={error}
+          />
+        ) : isList ? (
+          <Market
+            state={state}
+            now={now}
+            go={go}
+            busy={busy}
+            launch={launch}
+            error={error}
+            reload={() => run(() => refresh(), '数据已刷新')}
           />
         ) : (
           <main className="workspace">
             <section key={screen} aria-busy={busy}>
               <div className="sectionTop">
                 <span className="tag">
-                  <img src={'/' + plates[scene].file} alt="" />
-                  {screen === 'new'
-                    ? cfg.sub
-                    : isList
-                      ? state.rows.length + ' 轮预售'
-                      : '#' + String(screen).padStart(3, '0')}
+                  {screen === 'new' ? cfg.sub : '预售 #' + String(screen).padStart(3, '0')}
                 </span>
                 {row ? (
                   <div className="tools">
@@ -339,11 +355,6 @@ export function mount(cfg, Create, Detail) {
                       <IconRefresh size={17} />
                     </button>
                   </div>
-                ) : isList ? (
-                  <button onClick={() => go('new')}>
-                    <IconPlus size={16} />
-                    {cfg.nav}
-                  </button>
                 ) : (
                   <button onClick={market}>
                     {cfg.list} <IconArrowRight size={16} />
@@ -356,39 +367,20 @@ export function mount(cfg, Create, Detail) {
                 ) : row ? (
                   <Detail key={screen + '-' + actor} {...props} />
                 ) : (
-                  <>
-                    <h2>{cfg.list}</h2>
-                    {!state.rows.length ? (
-                      <div className="empty">
-                        <IconListDetails size={38} stroke={1.2} />
-                        {isList ? '还没有预售，发起第一轮吧。' : '未找到这轮预售。'}
-                        <button onClick={() => go('new')}>
-                          {cfg.nav} <IconArrowRight size={16} />
-                        </button>
-                      </div>
-                    ) : (
-                      <div className="rows">
-                        {state.rows.map((r) => (
-                          <button key={r.id} onClick={() => go(r.id)}>
-                            <span>{String(r.id).padStart(2, '0')}</span>
-                            <strong>
-                              {r.label} <small>{r.ticker}</small>
-                            </strong>
-                            <span className="marketLots">
-                              {r.sold} / {r.lots} 份
-                            </span>
-                            <small>{cfg.status(r, now)}</small>
-                            <IconArrowRight size={18} />
-                          </button>
-                        ))}
-                      </div>
-                    )}
-                  </>
+                  <div className="empty">
+                    <IconListDetails size={38} stroke={1.2} />
+                    找不到这轮预售
+                    <button onClick={market}>
+                      返回市场
+                      <IconArrowRight size={16} />
+                    </button>
+                  </div>
                 )}
               </fieldset>
               {busy && <div className="pending" />}
               {error && <p role="alert">{error}</p>}
             </section>
+            <Scene {...artwork} />
           </main>
         )}
         <footer>
