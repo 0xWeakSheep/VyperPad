@@ -2,7 +2,9 @@
 
 发行一批 ERC-20 代币。卖完最后一份，参与者领币、发起人提款。若截止时还没卖完，参与者自行取回认购款。
 
-[新手指南](docs/guide.md) · [中文演示视频](docs/demo.mp4) · [讲解字幕](docs/demo.zh.srt) · [路演 PPT](docs/VyperPad.pptx)
+[新手指南](docs/guide.md) · [普通话演示 00:57](docs/demo.mp4) · [独立配音](docs/demo.zh.m4a) · [逐句字幕](docs/demo.zh.srt) · [路演 PPT](docs/VyperPad.pptx)
+
+点击首页的「中文演示」即可播放。MP4 已包含普通话合成配音和中文字幕，下载后可离线播放。
 
 ![定价预售与退款的本地操作界面](docs/preview.png)
 

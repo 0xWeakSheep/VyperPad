@@ -117,7 +117,7 @@ function Trailer({ dialog }) {
     <dialog
       className="trailer"
       ref={dialog}
-      aria-label="中文操作演示"
+      aria-label="操作演示，普通话配音，中文字幕"
       onClose={() => video.current.pause()}
       onClick={(e) => {
         if (e.target === dialog.current) dialog.current.close()
@@ -273,11 +273,11 @@ export function mount(cfg, Create, Detail) {
               </button>
             </div>
             <div className="account">
-              <button className="watch" onClick={play} aria-label="观看演示">
+              <button className="watch" title="普通话配音 · 中文字幕" onClick={play} aria-label="观看中文演示">
                 <i>
                   <IconPlayerPlayFilled size={11} />
                 </i>
-                观看演示 <small>{cfg.duration}</small>
+                中文演示 <small>{cfg.duration}</small>
               </button>
               <button
                 className="guide"

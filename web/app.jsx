@@ -160,7 +160,7 @@ mount(
     nav: '发起预售',
     list: '预售市场',
     sub: '代币发行',
-    duration: '00:40',
+    duration: '00:57',
     create: 'launch',
     help: [
       '设置份数和每份数量，合约会部署一个独立的 ERC-20 代币。每份固定为 0.01 测试 ETH。',
