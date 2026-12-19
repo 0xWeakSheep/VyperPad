@@ -1,31 +1,52 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {spawn} from 'node:child_process'
-import {createServer} from 'node:net'
-import {once} from 'node:events'
-import {mkdtempSync,rmSync} from 'node:fs'
-import {tmpdir} from 'node:os'
-import {join} from 'node:path'
-import {project} from '../server/project.mjs'
-test('local HTTP service serves the built app and rejects cross-origin writes', {timeout:15000},async t=>{
- const socket=createServer().listen(0,'127.0.0.1')
- await once(socket,'listening')
- const port=socket.address().port
- socket.close()
- const dir=mkdtempSync(join(tmpdir(),project.name+'-api'))
- const proc=spawn(process.execPath,['server/index.mjs'],{env:{...process.env,PORT:String(port),DATA_DIR:dir},stdio:['ignore','pipe','inherit']})
- t.after(async()=>{
-   if(proc.exitCode===null){const exit=once(proc,'exit');proc.kill();await exit}
-   rmSync(dir,{recursive:true,force:true})
- })
- await Promise.race([once(proc.stdout,'data'),once(proc,'exit').then(()=>{if(proc.exitCode)throw Error('Server failed')})])
- const url='http://127.0.0.1:'+port
- assert.match(await (await fetch(url)).text(),new RegExp(project.name))
- const post=(action,origin=url)=>fetch(url+'/api',{method:'POST',headers:{'Content-Type':'application/json',Origin:origin},body:JSON.stringify({actor:0,action,args:[]})})
- const state=await(await post('state')).json()
- assert.equal(state.accounts.length,3)
- assert.match(state.address,/^0x[0-9a-fA-F]{40}$/)
- assert.equal((await post(Object.keys(project.actions)[0],'https://other.invalid')).status,403)
- assert.equal((await post('unlisted')).status,400)
- assert.equal((await fetch(url+'/.local/snapshot.json')).status,404)
-})
+import { spawn } from 'node:child_process'
+import { createServer } from 'node:net'
+import { once } from 'node:events'
+import { mkdtempSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { project } from '../server/project.mjs'
+test(
+  'local HTTP service serves the built app and rejects cross-origin writes',
+  { timeout: 15000 },
+  async (t) => {
+    const socket = createServer().listen(0, '127.0.0.1')
+    await once(socket, 'listening')
+    const port = socket.address().port
+    socket.close()
+    const dir = mkdtempSync(join(tmpdir(), project.name + '-api'))
+    const proc = spawn(process.execPath, ['server/index.mjs'], {
+      env: { ...process.env, PORT: String(port), DATA_DIR: dir },
+      stdio: ['ignore', 'pipe', 'inherit'],
+    })
+    t.after(async () => {
+      if (proc.exitCode === null) {
+        const exit = once(proc, 'exit')
+        proc.kill()
+        await exit
+      }
+      rmSync(dir, { recursive: true, force: true })
+    })
+    await Promise.race([
+      once(proc.stdout, 'data'),
+      once(proc, 'exit').then(() => {
+        if (proc.exitCode) throw Error('Server failed')
+      }),
+    ])
+    const url = 'http://127.0.0.1:' + port
+    assert.match(await (await fetch(url)).text(), new RegExp(project.name))
+    const post = (action, origin = url) =>
+      fetch(url + '/api', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Origin: origin },
+        body: JSON.stringify({ actor: 0, action, args: [] }),
+      })
+    const state = await (await post('state')).json()
+    assert.equal(state.accounts.length, 3)
+    assert.match(state.address, /^0x[0-9a-fA-F]{40}$/)
+    assert.equal((await post(Object.keys(project.actions)[0], 'https://other.invalid')).status, 403)
+    assert.equal((await post('unlisted')).status, 400)
+    assert.equal((await fetch(url + '/.local/snapshot.json')).status, 404)
+  },
+)
