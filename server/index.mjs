@@ -8,6 +8,8 @@ const chain = await startChain(process.env.DATA_DIR || '.local')
 let queue = Promise.resolve()
 const files = {
   '/scene.webp': ['scene.webp', 'image/webp'],
+  '/bloom.webp': ['bloom.webp', 'image/webp'],
+  '/return.webp': ['return.webp', 'image/webp'],
   '/display.woff2': ['display.woff2', 'font/woff2'],
   '/latin.woff2': ['latin.woff2', 'font/woff2'],
   '/mark.svg': ['mark.svg', 'image/svg+xml'],

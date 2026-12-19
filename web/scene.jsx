@@ -1,119 +1,107 @@
 import { memo, useEffect, useRef } from 'react'
 import { ambience } from './art.js'
+import { plates } from './story.jsx'
 
-// Use the artwork's own coordinate system, so highlights stay attached through responsive crops.
 const W = 1672,
   H = 941
-const tau = Math.PI * 2
-export const Scene = memo(function Scene({ moving }) {
+export const Scene = memo(function Scene({ moving, file }) {
   const plane = useRef(null),
     canvas = useRef(null)
   useEffect(() => {
     if (!moving) return
     const target = plane.current,
       surface = canvas.current
-    const ctx = surface.getContext('2d')
-    if (!ctx) return
-    let id,
-      start = performance.now(),
-      last = -100,
-      px = 0,
-      py = 0,
-      dx = 0,
-      dy = 0,
-      age = 0
-    const cursor = { x: -1000, y: -1000 }
-    const rings = []
-    const dots = Array.from({ length: 125 }, () => [
+    const c = surface.getContext('2d')
+    if (!c) return
+    const flecks = Array.from({ length: 41 }, () => [
       Math.random(),
       Math.random(),
       Math.random(),
       Math.random(),
     ])
+    const cursor = { x: -1e3, y: -1e3 }
+    let id,
+      last = 0,
+      t = 0,
+      x = 0,
+      y = 0,
+      dx = 0,
+      dy = 0
     function move(e) {
       if (e.pointerType === 'touch') return
       dx = e.clientX / innerWidth - 0.5
       dy = e.clientY / innerHeight - 0.5
-      const bounds = surface.getBoundingClientRect()
-      cursor.x = (W * (e.clientX - bounds.x)) / bounds.width
-      cursor.y = (H * (e.clientY - bounds.y)) / bounds.height
+      const b = surface.getBoundingClientRect()
+      cursor.x = ((e.clientX - b.x) / b.width) * W
+      cursor.y = ((e.clientY - b.y) / b.height) * H
     }
     function reset() {
       dx = dy = 0
-      cursor.x = cursor.y = -1000
-    }
-    function pulse(e) {
-      if (e.target.closest('button,a,dialog,select,section,input,textarea')) return
-      const b = surface.getBoundingClientRect()
-      if (rings.length > 4) rings.shift()
-      rings.push([(W * (e.clientX - b.x)) / b.width, (H * (e.clientY - b.y)) / b.height, age])
-    }
-    function glow(x, y, r, col, k = 1) {
-      ctx.save()
-      ctx.translate(x, y)
-      ctx.scale(1, k)
-      const g = ctx.createRadialGradient(0, 0, 0, 0, 0, r)
-      g.addColorStop(0, col)
-      g.addColorStop(1, 'transparent')
-      ctx.fillStyle = g
-      ctx.fillRect(-r, -r, 2 * r, 2 * r)
-      ctx.restore()
+      cursor.x = cursor.y = -1e3
     }
     function frame(ms) {
       id = requestAnimationFrame(frame)
-      if (ms - last < 30) return
+      if (ms - last < 32) return
+      t += Math.min(0.075, (ms - last) * 0.001)
       last = ms
-      const t = (ms - start) / 1000
-      age = t
-      px += (dx - px) * 0.08
-      py += (dy - py) * 0.08
-      target.style.setProperty('--mx', (px * 24).toFixed(2) + 'px')
-      target.style.setProperty('--my', (py * 15).toFixed(2) + 'px')
-      ctx.clearRect(0, 0, W, H)
-      ctx.save()
-      ambience({ c: ctx, t, dots, px, py, cursor, glow, tau })
-      ctx.restore()
-      while (rings.length && t - rings[0][2] > 1.4) rings.shift()
-      for (const [x, y, when] of rings) {
-        const f = Math.max(0.001, (t - when) / 1.4)
-        ctx.globalAlpha = 0.52 * (1 - f) ** 2
-        ctx.strokeStyle = '#fff'
-        ctx.lineWidth = 2
-        ctx.beginPath()
-        ctx.arc(x, y, 150 * Math.sqrt(f), 0, tau)
-        ctx.stroke()
-      }
-      ctx.globalAlpha = 1
+      x += (dx - x) * 0.085
+      y += (dy - y) * 0.085
+      target.style.setProperty('--mx', (x * 17).toFixed(2) + 'px')
+      target.style.setProperty('--my', (y * 12).toFixed(2) + 'px')
+      c.clearRect(0, 0, W, H)
+      ambience(c, t, flecks, cursor)
     }
     function visibility() {
       cancelAnimationFrame(id)
-      if (!document.hidden) {
-        start = performance.now() - age * 1000
-        id = requestAnimationFrame(frame)
-      }
+      if (!document.hidden) id = requestAnimationFrame(frame)
     }
-    document.addEventListener('visibilitychange', visibility)
     window.addEventListener('pointermove', move, { passive: true })
-    window.addEventListener('pointerdown', pulse, { passive: true })
     document.addEventListener('pointerleave', reset)
+    document.addEventListener('visibilitychange', visibility)
     visibility()
     return () => {
       cancelAnimationFrame(id)
-      document.removeEventListener('visibilitychange', visibility)
       window.removeEventListener('pointermove', move)
-      window.removeEventListener('pointerdown', pulse)
       document.removeEventListener('pointerleave', reset)
+      document.removeEventListener('visibilitychange', visibility)
       target.style.removeProperty('--mx')
       target.style.removeProperty('--my')
-      ctx.clearRect(0, 0, W, H)
+      c.clearRect(0, 0, W, H)
     }
   }, [moving])
   return (
     <div className="scenery" aria-hidden="true">
       <div className="plane" ref={plane}>
-        <img alt="" src="/scene.webp" fetchPriority="high" width={W} height={H} draggable={false} />
+        {plates.map((item, i) => (
+          <img
+            alt=""
+            key={item.file}
+            src={'/' + item.file}
+            className={file === item.file ? 'current' : ''}
+            fetchPriority={i === 0 ? 'high' : 'low'}
+            width={W}
+            height={H}
+            draggable={false}
+          />
+        ))}
         <canvas ref={canvas} width={W} height={H} />
       </div>
+      <svg className="grain" width="100%" height="100%">
+        <defs>
+          <filter id="fibre">
+            <feTurbulence
+              type="fractalNoise"
+              baseFrequency=".71"
+              numOctaves="3"
+              stitchTiles="stitch"
+            />
+          </filter>
+          <pattern id="paper" width="164" height="164" patternUnits="userSpaceOnUse">
+            <rect width="164" height="164" filter="url(#fibre)" />
+          </pattern>
+        </defs>
+        <rect width="100%" height="100%" fill="url(#paper)" />
+      </svg>
     </div>
   )
 })

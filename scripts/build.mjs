@@ -19,7 +19,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { IconStack2 } from '@tabler/icons-react'
 fs.writeFileSync(
   'dist/mark.svg',
-  renderToStaticMarkup(React.createElement(IconStack2, { size: 40, color: '#a2ba19', stroke: 2 })),
+  renderToStaticMarkup(React.createElement(IconStack2, { size: 40, color: '#bd3527', stroke: 2 })),
 )
-for (const file of ['scene.webp', 'display.woff2', 'latin.woff2'])
+for (const file of ['scene.webp', 'bloom.webp', 'return.webp', 'display.woff2', 'latin.woff2'])
   fs.copyFileSync('web/assets/' + file, 'dist/' + file)

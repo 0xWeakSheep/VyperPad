@@ -3,7 +3,8 @@ import { IconStack2, IconBolt, IconMoon, IconPlanet, IconLeaf } from '@tabler/ic
 import { mount, Field, Action, Info, Copy, form, left } from './common'
 import './theme.css'
 const marks = [IconBolt, IconLeaf, IconPlanet, IconMoon]
-const status = (r, t) => (r.sold === r.lots ? '已达标' : r.deadline <= t ? '未达标' : '认购中')
+const illustration = (r, t) => (r.sold === r.lots ? 1 : r.deadline <= t ? 2 : 0)
+const status = (r, t) => ['认购中', '已达标', '未达标'][illustration(r, t)]
 function Create({ write, run }) {
   const [logo, pick] = useState(1),
     [lots, setLots] = useState(10),
@@ -12,9 +13,10 @@ function Create({ write, run }) {
     <form
       onSubmit={(e) => {
         const f = form(e)
-        run(() =>
-          write('launch', f.label.trim(), f.ticker.toUpperCase(), lots, size, +f.time, logo),
-        )
+        run(() => {
+          if (!f.label.trim()) throw Error('请填写代币名称。')
+          return write('launch', f.label.trim(), f.ticker.toUpperCase(), lots, size, +f.time, logo)
+        })
       }}
     >
       <h2>发起一轮预售</h2>
@@ -64,7 +66,7 @@ function Create({ write, run }) {
           </select>
         </Field>
       </div>
-      <div className="row hint">
+      <div className="row hint summary">
         <span>发行 {(lots * size).toLocaleString()} 枚</span>
         <span>目标 {(lots / 100).toFixed(2)} 测试 ETH</span>
       </div>
@@ -80,7 +82,7 @@ function Detail({ row: r, now, user, run, write }) {
   const [qty, set] = useState(1)
   return (
     <>
-      <h2>
+      <h2 className="token">
         <Icon size={26} /> {r.label} <small>{r.ticker}</small>
       </h2>
       <div className="panel">
@@ -90,7 +92,7 @@ function Detail({ row: r, now, user, run, write }) {
           </b>
           <strong>{status(r, now)}</strong>
         </div>
-        <progress max={r.lots} value={r.sold} />
+        <progress aria-label="已售份数" max={r.lots} value={r.sold} />
         <p className="hint">
           每份 {r.per_lot} {r.ticker} · 0.01 ETH{active ? ' · 剩余 ' + left(r.deadline - now) : ''}
         </p>
@@ -121,7 +123,7 @@ function Detail({ row: r, now, user, run, write }) {
               value={qty}
               onChange={(e) => set(e.target.value)}
             />
-            <div style={{ alignSelf: 'center' }}>
+            <div className="pay">
               <Action>支付 {(+qty / 100).toFixed(2)} ETH</Action>
             </div>
           </div>
@@ -162,11 +164,8 @@ mount(
     nav: '发起预售',
     list: '预售市场',
     sub: '代币发行',
-    eyebrow: 'Token Launchpad',
-    lines: ['发起你的', '代币预售'],
-    cta: '发起预售',
+    illustration,
     duration: '00:40',
-    intro: '设定份额与期限，一键部署 ERC-20 代币。售罄后即可领币，未达标可取回认购款。',
     status,
     create: 'launch',
     help: [
