@@ -1,0 +1,55 @@
+1
+00:00:00,000 --> 00:00:04,500
+Can I get my money back if a token sale falls short?
+
+2
+00:00:04,500 --> 00:00:09,500
+Try five lots in the simulator. If the sale sells out, you get 500 tokens.
+
+3
+00:00:09,500 --> 00:00:12,708
+Let’s try a sale with test funds.
+
+4
+00:00:12,708 --> 00:00:17,042
+Lin Zhou offers ten lots of 100 tokens each.
+
+5
+00:00:17,042 --> 00:00:21,542
+Search the market by token name to find the sale.
+
+6
+00:00:21,542 --> 00:00:24,625
+Switch to Xiaoman’s account and buy four lots.
+
+7
+00:00:24,625 --> 00:00:29,333
+Only 40% has sold. Lin Zhou can’t withdraw the funds yet.
+
+8
+00:00:29,333 --> 00:00:33,000
+Lan buys the last six lots, closing the sale.
+
+9
+00:00:33,000 --> 00:00:37,125
+She clicks Claim and her balance goes up by 600 tokens.
+
+10
+00:00:37,125 --> 00:00:40,500
+Lin Zhou can now withdraw the proceeds.
+
+11
+00:00:40,500 --> 00:00:44,333
+Let’s run a second sale that falls short.
+
+12
+00:00:44,333 --> 00:00:47,375
+This time, only Xiaoman buys in. She takes two lots.
+
+13
+00:00:47,375 --> 00:00:50,750
+Advance the local test chain to the deadline.
+
+14
+00:00:50,750 --> 00:00:57,000
+The sale didn’t sell out. Xiaoman can claim a full refund.

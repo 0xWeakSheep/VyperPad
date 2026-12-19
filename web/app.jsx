@@ -1,8 +1,10 @@
+import { useLanguage } from './locale'
 import { useState } from 'react'
-import { marks, status } from './launch'
+import { marks, status, isLive } from './launch'
 import { mount, Field, Action, Info, Copy, form, left } from './common'
 import './theme.css'
 function Create({ write, run }) {
+  const { t } = useLanguage()
   const [logo, pick] = useState(1),
     [lots, setLots] = useState(10),
     [size, setSize] = useState(100)
@@ -11,19 +13,29 @@ function Create({ write, run }) {
       onSubmit={(e) => {
         const f = form(e)
         run(() => {
-          if (!f.label.trim()) throw Error('请填写代币名称。')
+          if (!f.label.trim()) throw Error(t('Enter a token name.', '请填写代币名称。'))
           return write('launch', f.label.trim(), f.ticker.toUpperCase(), lots, size, +f.time, logo)
         })
       }}
     >
-      <h2>发起一轮预售</h2>
+      <h2>{t('Create a token sale', '发起一轮预售')}</h2>
       <div className="pair">
-        <Field label="代币名称" name="label" maxLength={18} defaultValue="Sprout" />
-        <Field label="代币符号" name="ticker" pattern="[a-zA-Z0-9]{1,10}" defaultValue="SPRT" />
+        <Field
+          label={t('Token name', '代币名称')}
+          name="label"
+          maxLength={18}
+          defaultValue="Sprout"
+        />
+        <Field
+          label={t('Symbol', '代币符号')}
+          name="ticker"
+          pattern="[a-zA-Z0-9]{1,10}"
+          defaultValue="SPRT"
+        />
       </div>
       <div className="pair">
         <Field
-          label="预售份数"
+          label={t('Number of lots', '预售份数')}
           type="number"
           min="1"
           max="10000"
@@ -31,7 +43,7 @@ function Create({ write, run }) {
           onChange={(e) => setLots(e.target.value)}
         />
         <Field
-          label="每份代币数量"
+          label={t('Tokens per lot', '每份代币数量')}
           type="number"
           min="1"
           max="1000000000"
@@ -40,12 +52,12 @@ function Create({ write, run }) {
         />
       </div>
       <div className="pair">
-        <Field label="代币图标">
+        <Field label={t('Token icon', '代币图标')}>
           <div className="marks">
             {marks.map((Icon, i) => (
               <button
                 type="button"
-                aria-label={'图标 ' + (i + 1)}
+                aria-label={t('Icon ', '图标 ') + (i + 1)}
                 aria-pressed={i === logo}
                 onClick={() => pick(i)}
                 key={i}
@@ -55,24 +67,29 @@ function Create({ write, run }) {
             ))}
           </div>
         </Field>
-        <Field label="募集期限">
+        <Field label={t('Sale duration', '募集期限')}>
           <select name="time" defaultValue="600">
-            <option value="60">1 分钟</option>
-            <option value="600">10 分钟</option>
-            <option value="86400">24 小时</option>
+            <option value="60">{t('1 minute', '1 分钟')}</option>
+            <option value="600">{t('10 minutes', '10 分钟')}</option>
+            <option value="86400">{t('24 hours', '24 小时')}</option>
           </select>
         </Field>
       </div>
       <div className="row hint summary">
-        <span>发行 {(lots * size).toLocaleString()} 枚</span>
-        <span>目标 {(lots / 100).toFixed(2)} 测试 ETH</span>
+        <span>
+          {t('Supply', '发行')} {(lots * size).toLocaleString()} {t('tokens', '枚')}
+        </span>
+        <span>
+          {t('Target', '目标')} {(lots / 100).toFixed(2)} {t('test ETH', '测试 ETH')}
+        </span>
       </div>
-      <Action>部署代币并开启预售</Action>
+      <Action>{t('Deploy token and start sale', '部署代币并开启预售')}</Action>
     </form>
   )
 }
 function Detail({ row: r, now, user, run, write }) {
-  const active = status(r, now) === '认购中',
+  const { t } = useLanguage()
+  const active = isLive(r, now),
     ok = r.sold === r.lots,
     issuer = user === r.issuer,
     Icon = marks[r.logo]
@@ -85,35 +102,42 @@ function Detail({ row: r, now, user, run, write }) {
       <div className="panel">
         <div className="row">
           <b>
-            {r.sold} / {r.lots} 份
+            {r.sold} / {r.lots} {t('lots', '份')}
           </b>
-          <strong>{status(r, now)}</strong>
+          <strong>{status(r, now, t)}</strong>
         </div>
-        <progress aria-label="已售份数" max={r.lots} value={r.sold} />
+        <progress aria-label={t('Lots sold', '已售份数')} max={r.lots} value={r.sold} />
         <p className="hint">
-          每份 {r.per_lot} {r.ticker} · 0.01 ETH{active ? ' · 剩余 ' + left(r.deadline - now) : ''}
+          {t('Per lot', '每份')} {r.per_lot} {r.ticker} · 0.01 ETH
+          {active ? t(' · Time left ', ' · 剩余 ') + left(r.deadline - now, t) : ''}
         </p>
       </div>
       <Info
         items={[
-          ['代币合约', <Copy value={r.token} />],
-          ['我的待领份数', r.shares + ' 份'],
-          ['我的代币余额', r.tokens + ' ' + r.ticker],
+          [t('Token contract', '代币合约'), <Copy value={r.token} />],
+          [
+            t('Unclaimed lots', '我的待领份数'),
+            r.shares + t(Number(r.shares) === 1 ? ' lot' : ' lots', ' 份'),
+          ],
+          [t('Token balance', '我的代币余额'), r.tokens + ' ' + r.ticker],
         ]}
       />
       {active ? (
         <form
           onSubmit={(e) => {
             e.preventDefault()
-            run(async () => {
-              await write('subscribe', r.id, +qty)
-              set(1)
-            }, '认购成功')
+            run(
+              async () => {
+                await write('subscribe', r.id, +qty)
+                set(1)
+              },
+              t('Purchase confirmed', '认购成功'),
+            )
           }}
         >
           <div className="pair">
             <Field
-              label="认购份数"
+              label={t('Lots to buy', '认购份数')}
               type="number"
               min="1"
               max={r.lots - r.sold}
@@ -121,11 +145,13 @@ function Detail({ row: r, now, user, run, write }) {
               onChange={(e) => set(e.target.value)}
             />
             <div className="pay">
-              <Action>支付 {(+qty / 100).toFixed(2)} ETH</Action>
+              <Action>
+                {t('Pay', '支付')} {(+qty / 100).toFixed(2)} ETH
+              </Action>
             </div>
           </div>
           <button className="text" type="button" onClick={() => run(() => write('skip', r.id))}>
-            本地演示 · 将整条链快进至截止
+            {t('Advance the test chain to the deadline', '本地演示 · 将整条链快进至截止')}
           </button>
         </form>
       ) : (
@@ -133,21 +159,27 @@ function Detail({ row: r, now, user, run, write }) {
           {+r.shares > 0 && (
             <button className="primary" onClick={() => run(() => write('claim', r.id))}>
               {ok
-                ? '领取 ' + +r.shares * +r.per_lot + ' ' + r.ticker
-                : '取回 ' + (+r.shares / 100).toFixed(2) + ' ETH'}
+                ? t('Claim ', '领取 ') + +r.shares * +r.per_lot + ' ' + r.ticker
+                : t('Refund ', '取回 ') + (+r.shares / 100).toFixed(2) + ' ETH'}
             </button>
           )}
           {issuer && ok && !r.paid && (
             <button className="secondary" onClick={() => run(() => write('collect', r.id))}>
-              提取募集款 {(+r.lots / 100).toFixed(2)} ETH
+              {t('Withdraw', '提取募集款')} {(+r.lots / 100).toFixed(2)} ETH
             </button>
           )}
           <p className="hint">
             {ok
               ? r.paid
-                ? '发起人已提取募集款。'
-                : '已售完，参与者可领币，发起人可提取募集款。'
-              : '募集结束，参与者可取回全部认购款。'}
+                ? t('The issuer has withdrawn the proceeds.', '发起人已提取募集款。')
+                : t(
+                    'Sold out. Buyers can claim tokens and the issuer can withdraw the proceeds.',
+                    '已售完，参与者可领币，发起人可提取募集款。',
+                  )
+              : t(
+                  'The sale did not sell out. Buyers can now claim a full refund.',
+                  '募集结束，参与者可取回全部认购款。',
+                )}
           </p>
         </>
       )}
@@ -155,19 +187,28 @@ function Detail({ row: r, now, user, run, write }) {
   )
 }
 mount(
-  {
+  (t) => ({
     name: 'VyperPad',
-    nav: '发起预售',
-    list: '预售市场',
-    sub: '代币发行',
+    nav: t('Launch sale', '发起预售'),
+    list: t('Market', '预售市场'),
+    sub: t('Token sale', '代币发行'),
     duration: '00:57',
     create: 'launch',
     help: [
-      '设置份数和每份数量，合约会部署一个独立的 ERC-20 代币。每份固定为 0.01 测试 ETH。',
-      '切换到另一个账户认购。售罄即可领币，发起人另行提款。截止时没卖完，参与者可主动退款。',
-      '快进会同时影响本项目的所有预售。',
+      t(
+        'Set the number of lots and tokens per lot. The contract deploys a new ERC-20 token. Each lot costs 0.01 test ETH.',
+        '设置份数和每份数量，合约会部署一个独立的 ERC-20 代币。每份固定为 0.01 测试 ETH。',
+      ),
+      t(
+        'Switch accounts to buy lots. If all lots sell, buyers claim tokens and the issuer withdraws the proceeds. Otherwise buyers can claim a full refund after the deadline.',
+        '切换到另一个账户认购。售罄即可领币，发起人另行提款。截止时没卖完，参与者可主动退款。',
+      ),
+      t(
+        'Advancing time affects every sale on this test chain.',
+        '快进会同时影响本项目的所有预售。',
+      ),
     ],
-  },
+  }),
   Create,
   Detail,
 )

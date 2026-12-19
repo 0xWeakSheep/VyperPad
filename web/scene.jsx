@@ -1,12 +1,14 @@
+import { useLanguage } from './locale'
 import { useEffect, useRef } from 'react'
 
-const finishes = [
-  { name: 'Arancio', color: '橙色', file: 'scene.webp' },
-  { name: 'Blu', color: '蓝色', file: 'blue.webp' },
-  { name: 'Verde', color: '绿色', file: 'green.webp' },
-]
-
 export function Scene({ finish, choose, moving }) {
+  const { t } = useLanguage()
+  const finishes = [
+    { name: 'Arancio', color: t('Orange', '橙色'), file: 'scene.webp' },
+    { name: 'Blu', color: t('Blue', '蓝色'), file: 'blue.webp' },
+    { name: 'Verde', color: t('Green', '绿色'), file: 'green.webp' },
+  ]
+
   const frame = useRef(null)
   useEffect(() => {
     if (!moving) return
@@ -52,7 +54,7 @@ export function Scene({ finish, choose, moving }) {
           />
         ))}
       </div>
-      <div className="paint" role="group" aria-label="选择飞行器涂装">
+      <div className="paint" role="group" aria-label={t('Choose a paint finish', '选择飞行器涂装')}>
         <span lang="it">
           0{finish + 1}
           <em>/</em>
@@ -62,9 +64,9 @@ export function Scene({ finish, choose, moving }) {
           <button
             type="button"
             key={f.file}
-            aria-label={f.color + '涂装'}
+            aria-label={f.color + t(' finish', '涂装')}
             aria-pressed={i === finish}
-            title={f.color + '涂装'}
+            title={f.color + t(' finish', '涂装')}
             onClick={() => choose(i)}
           >
             <i />

@@ -35,7 +35,9 @@ test(
       }),
     ])
     const url = 'http://127.0.0.1:' + port
-    assert.match(await (await fetch(url)).text(), new RegExp(project.name))
+    const html = await (await fetch(url)).text()
+    assert.match(html, new RegExp(project.name))
+    assert.match(html, /<html lang="en">/)
     // The landing page and the Chinese walkthrough must work offline, including seeking.
     for (const [file, type] of Object.entries({
       'scene.webp': 'image/webp',

@@ -1383,3 +1383,419 @@ footer .text,
     max-height: 75svh;
   }
 }
+
+/* Compact masthead. Keep the full transaction controls in the workspace. */
+.language {
+  min-height: 40px;
+  font-size: 13px;
+  white-space: nowrap;
+  gap: 6px;
+  font-weight: 550;
+  color: var(--soft);
+}
+.language span {
+  min-width: 26px;
+}
+.home nav {
+  gap: clamp(18px, 2.3vw, 42px);
+}
+.home .wallet span {
+  display: none;
+}
+.home .guide {
+  width: 32px;
+  height: 40px;
+  gap: 0;
+}
+.home .guide svg {
+  height: 20px;
+  width: 20px;
+}
+.home footer {
+  border: none;
+  color: var(--muted);
+}
+.home .motion {
+  min-height: 36px;
+  min-width: 44px;
+}
+.home .motion:hover {
+  color: var(--accent);
+}
+.home .watch small {
+  font-variant-numeric: tabular-nums;
+}
+html:lang(en) .menu button,
+html:lang(en) .start,
+html:lang(en) .watch {
+  letter-spacing: -0.015em;
+}
+html:lang(en) .start,
+html:lang(en) .watch {
+  white-space: nowrap;
+}
+html:lang(en) .start {
+  gap: clamp(12px, 1.7vw, 27px);
+}
+html:lang(en) .primary,
+html:lang(en) .secondary {
+  white-space: normal;
+  text-align: center;
+}
+html:lang(en) .primary svg {
+  flex-shrink: 0;
+}
+html:lang(en) .panel,
+html:lang(en) .hint {
+  overflow-wrap: break-word;
+}
+html:lang(en) .row {
+  flex-wrap: wrap;
+}
+html:lang(en) .panel .row {
+  gap: 8px;
+}
+html:lang(en) .pair > * {
+  min-width: 0;
+}
+html:lang(en) .sectionTop {
+  flex-wrap: wrap;
+  gap: 10px;
+}
+html:lang(en) .actions {
+  max-width: 100%;
+}
+@media (max-width: 1030px) {
+  .work .wallet span,
+  .home .watch small {
+    display: none;
+  }
+  .work .guide {
+    font-size: 0;
+    gap: 0;
+  }
+  .work .guide svg {
+    height: 20px;
+    width: 20px;
+  }
+}
+@media (max-width: 880px) {
+  .work .language svg,
+  .work .wallet span,
+  .work .menu b {
+    display: none;
+  }
+  .work nav {
+    column-gap: 13px;
+  }
+  .work .menu {
+    gap: 15px;
+  }
+  .work .menu button {
+    font-size: 14px;
+  }
+}
+@media (max-width: 760px), (max-aspect-ratio: 4/5) {
+  .home nav {
+    display: flex;
+    flex-wrap: nowrap;
+    height: 72px;
+    padding: 0;
+    gap: clamp(9px, 3vw, 21px);
+    border: 0;
+  }
+  .home .wallet strong {
+    display: none;
+  }
+  .home .wallet {
+    gap: 3px;
+    padding: 8px 7px;
+  }
+  .home .account,
+  .work .account {
+    gap: clamp(9px, 3vw, 22px);
+  }
+  .language svg,
+  .work .language svg {
+    display: none;
+  }
+  .language {
+    min-width: 30px;
+  }
+  .guide,
+  .home .guide {
+    width: 26px;
+  }
+  .work .menu {
+    gap: clamp(12px, 4vw, 26px);
+    justify-content: center;
+  }
+  .work .guide {
+    margin-left: auto;
+  }
+  .work nav {
+    column-gap: clamp(8px, 2.8vw, 15px);
+  }
+  html:lang(en) .actions {
+    gap: 20px;
+  }
+  html:lang(en) .start {
+    padding-inline: 19px;
+    gap: 12px;
+  }
+  html:lang(en) .watch {
+    gap: 8px;
+    font-size: 14px;
+  }
+  .home footer {
+    min-height: 60px;
+    padding-block: 10px;
+  }
+  html:lang(en) .pair {
+    gap: 10px;
+  }
+}
+@media (max-width: 410px) {
+  .home nav,
+  .work nav {
+    column-gap: 7px;
+  }
+  .home .account,
+  .work .account {
+    gap: 7px;
+  }
+  .home .brand,
+  .work .brand {
+    font-size: 21px;
+    gap: 5px;
+  }
+  .home .wallet,
+  .work .wallet {
+    padding-inline: 7px;
+    gap: 4px;
+  }
+  .work .wallet strong {
+    display: none;
+  }
+  .home .wallet svg:last-of-type,
+  .work .wallet svg:last-of-type {
+    width: 12px;
+  }
+  html:lang(en) .start {
+    padding-inline: 16px;
+    gap: 10px;
+    font-size: 14px;
+  }
+  html:lang(en) .actions {
+    gap: 16px;
+  }
+  html:lang(en) .watch {
+    font-size: 13px;
+  }
+  html:lang(en) .watch i {
+    width: 27px;
+    height: 27px;
+  }
+  html:lang(en) .pair {
+    font-size: 13px;
+  }
+}
+@media (max-width: 360px) {
+  .home .brand,
+  .work .brand {
+    font-size: 19px;
+  }
+  .home .brand img,
+  .home .brand svg,
+  .work .brand img,
+  .work .brand svg {
+    width: 23px;
+    height: 23px;
+  }
+  .home .account,
+  .work .account {
+    gap: 5px;
+  }
+  .home .wallet,
+  .work .wallet {
+    padding-inline: 5px;
+    gap: 2px;
+  }
+  html:lang(en) .actions {
+    gap: 12px;
+  }
+  html:lang(en) .start {
+    padding-inline: 14px;
+    gap: 7px;
+  }
+  html:lang(en) .watch {
+    gap: 6px;
+  }
+}
+
+/* One full cover before the interactive simulator. */
+.home {
+  --mast: clamp(76px, 10svh, 104px);
+  --scroll-cue: clamp(68px, 10svh, 106px);
+}
+.home nav {
+  height: var(--mast);
+  padding: 0;
+  border-bottom: none;
+}
+.home .hero {
+  min-height: calc(100svh - var(--mast) - var(--scroll-cue));
+  padding-block: 4svh;
+  flex: none;
+}
+.home .caption {
+  padding: 0 0 2svh;
+}
+.home .hero h1 {
+  font-size: clamp(60px, 8.15vw, 139px);
+  line-height: 1.08;
+  margin: 0 0 0.17em -0.038em;
+}
+.home .studio {
+  grid-template-columns: 100%;
+  padding-block: 12px;
+}
+.home .machine {
+  width: min(96%, 80svh, 786px);
+}
+.home .actions {
+  gap: clamp(22px, 2.5vw, 40px);
+}
+.home .caption p:lang(en) {
+  font-size: clamp(17px, 1.5vw, 25px);
+  letter-spacing: -0.03em;
+}
+.home .explore {
+  border: 0;
+  padding: 0;
+  gap: 10px;
+}
+.home .explore:hover {
+  background: none;
+  color: var(--accent);
+}
+.jump {
+  min-height: var(--scroll-cue);
+  align-self: center;
+  gap: 10px;
+  font-size: 14px;
+  color: var(--soft);
+}
+.jump svg {
+  color: var(--paint);
+  transition: transform 0.25s;
+}
+.jump:hover svg {
+  transform: translateY(4px);
+}
+.home .overview {
+  margin: 0 0 clamp(40px, 7vh, 96px);
+  padding-top: clamp(34px, 6vh, 66px);
+  border-top: 1px solid var(--line);
+}
+@media (max-width: 1040px) {
+  .home .actions {
+    gap: 20px;
+  }
+  .home .start,
+  .home .explore {
+    font-size: 14px;
+  }
+  .home .start {
+    padding-inline: 17px;
+    gap: 10px;
+  }
+  .work .account {
+    gap: 10px;
+  }
+}
+@media (max-width: 760px), (max-aspect-ratio: 4/5) {
+  .home {
+    --mast: 70px;
+    --scroll-cue: 72px;
+  }
+  .home .hero {
+    padding: clamp(14px, 3svh, 35px) 0;
+    gap: clamp(22px, 5.3svh, 60px);
+  }
+  .home .hero .machine {
+    width: min(100%, 52svh, 540px);
+  }
+  .home .caption {
+    padding: 0;
+  }
+  .home .hero h1 {
+    font-size: clamp(48px, min(18vw, 11svh), 110px);
+    margin: 0 0 0.15em;
+  }
+  .home .caption p:lang(en) {
+    font-size: clamp(16px, 4.5vw, 21px);
+  }
+  .home .actions {
+    gap: 24px;
+  }
+  .app .account .watch {
+    font-size: 0;
+    gap: 0;
+  }
+  .app .account .watch i {
+    flex-shrink: 0;
+    width: 23px;
+    height: 23px;
+  }
+  .home .hero .studio {
+    padding-block: 0;
+  }
+  .home .paint span {
+    display: none;
+  }
+  .jump {
+    font-size: 13px;
+  }
+}
+@media (max-width: 379px) {
+  .home .actions {
+    gap: 16px;
+  }
+  .home .brand,
+  .work .brand {
+    font-size: 19px;
+  }
+  .home .brand i,
+  .work .brand i {
+    width: 26px;
+  }
+}
+@media (max-height: 550px) and (orientation: landscape) {
+  .home {
+    --mast: 58px;
+    --scroll-cue: 48px;
+  }
+  .home .hero {
+    display: grid;
+    grid-template-columns: 48% 52%;
+    gap: 0;
+  }
+  .home .hero .studio {
+    order: 0;
+  }
+  .home .hero .machine {
+    width: min(96%, 73svh);
+  }
+  .home .caption {
+    text-align: left;
+  }
+  .home .hero h1 {
+    font-size: 8.2vw;
+  }
+  .home .actions {
+    justify-content: flex-start;
+    flex-wrap: wrap;
+    gap: 14px;
+  }
+}
