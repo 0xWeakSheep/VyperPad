@@ -1,36 +1,73 @@
 :root {
-  --page: #f4f6f0;
-  --ink: #1c291c;
-  --muted: #657160;
-  --line: #dce1d6;
-  --wash: #edf4e4;
-  --field: #fbfcf8;
-  --accent: #487022;
-  --button: #20331e;
-  --buttonText: #ddff89;
-  --hero: #192b1d;
-  --glow: #d5fa80;
-  --light: #f5faea;
+  --danger: #ffad97;
+  --navLine: var(--line);
+  --page: #090f0b;
+  --ink: #f6faf3;
+  --soft: #c6d0c8;
+  --muted: #a1afa5;
+  --accent: #c4fa50;
+  --button: #d5ff52;
+  --buttonText: #101911;
+  --titleLight: #d3fc4a;
+  --surface: #101711ed;
+  --line: #d7efdb24;
+  --field: #c3f09c0d;
+  --wash: #e7ffdc0d;
+  --glass: #12201696;
+  --veil: #07110897;
+  --bloom: #bcf8462b;
+  --shade: #05120777;
+  --dot: #bcf86a;
+  --actionRadius: 10px;
+  --round: 22px;
+}
+
+.kicker {
+  letter-spacing: 0.22em;
+}
+.home .kicker i {
+  height: 14px;
+  width: 26px;
+  background: repeating-linear-gradient(110deg, transparent 0 3px, currentColor 3px 6px);
+}
+.home .kicker i:after {
+  display: none;
 }
 .marks {
   display: flex;
-  gap: 6px;
+  gap: 8px;
 }
 .marks button {
   background: var(--wash);
-  border-radius: 10px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  min-width: 0;
   height: 46px;
   flex: 1;
 }
 .marks [aria-pressed='true'] {
-  background: #d3fa75;
-  outline: 1px solid #779e24;
+  background: var(--button);
+  color: var(--buttonText);
 }
 .marks svg {
-  max-width: 80%;
+  width: 65%;
+  max-width: 24px;
 }
 progress {
   width: 100%;
-  height: 11px;
-  accent-color: #5c9411;
+  height: 12px;
+  accent-color: var(--accent);
+}
+.home .plane {
+  transform-origin: 70% 50%;
+}
+@media (min-width: 721px) and (min-aspect-ratio: 4/5) {
+  .home .plane {
+    width: min(103%, 161svh);
+    top: 51%;
+    mask-image:
+      linear-gradient(to bottom, transparent, #000 9%, #000 88%, transparent),
+      linear-gradient(90deg, transparent, #000 28%);
+    mask-composite: intersect;
+  }
 }

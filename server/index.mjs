@@ -7,6 +7,10 @@ const port = Number(process.env.PORT || project.port)
 const chain = await startChain(process.env.DATA_DIR || '.local')
 let queue = Promise.resolve()
 const files = {
+  '/scene.webp': ['scene.webp', 'image/webp'],
+  '/display.woff2': ['display.woff2', 'font/woff2'],
+  '/latin.woff2': ['latin.woff2', 'font/woff2'],
+  '/mark.svg': ['mark.svg', 'image/svg+xml'],
   '/': ['index.html', 'text/html'],
   '/app.js': ['app.js', 'text/javascript'],
   '/app.css': ['app.css', 'text/css'],
@@ -44,10 +48,39 @@ export const server = createServer(async (req, res) => {
     return
   }
   const path = req.url.split('?')[0]
+  if (path === '/demo.mp4' && (req.method === 'GET' || req.method === 'HEAD')) {
+    const file = 'docs/demo.mp4'
+    const size = fs.statSync(file).size
+    const range = req.headers.range
+    let start = 0,
+      end = size - 1
+    res.setHeader('Accept-Ranges', 'bytes')
+    if (range) {
+      const parts = /^bytes=(\d*)-(\d*)$/.exec(range)
+      if (!parts || (!parts[1] && !parts[2]))
+        return res.writeHead(416, { 'Content-Range': 'bytes */' + size }).end()
+      start = parts[1] ? Number(parts[1]) : Math.max(0, size - Number(parts[2]))
+      if (parts[1] && parts[2]) end = Math.min(end, Number(parts[2]))
+      if (start > end) return res.writeHead(416, { 'Content-Range': 'bytes */' + size }).end()
+      res.setHeader('Content-Range', `bytes ${start}-${end}/${size}`)
+    }
+    res.writeHead(range ? 206 : 200, {
+      'Content-Type': 'video/mp4',
+      'Content-Length': end - start + 1,
+    })
+    if (req.method === 'HEAD') return res.end()
+    const clip = fs.createReadStream(file, { start, end })
+    res.on('close', () => clip.destroy())
+    clip.on('error', () => res.destroy())
+    clip.pipe(res)
+    return
+  }
   if (req.method === 'GET' && Object.hasOwn(files, path)) {
     const [file, type] = files[path]
     res
-      .writeHead(200, { 'Content-Type': type + '; charset=utf-8' })
+      .writeHead(200, {
+        'Content-Type': type.startsWith('text/') ? type + '; charset=utf-8' : type,
+      })
       .end(fs.readFileSync('dist/' + file))
     return
   }

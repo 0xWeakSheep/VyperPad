@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { IconHexagonLetterV, IconBolt, IconMoon, IconPlanet, IconLeaf } from '@tabler/icons-react'
+import { IconStack2, IconBolt, IconMoon, IconPlanet, IconLeaf } from '@tabler/icons-react'
 import { mount, Field, Action, Info, Copy, form, left } from './common'
 import './theme.css'
 const marks = [IconBolt, IconLeaf, IconPlanet, IconMoon]
@@ -158,14 +158,15 @@ function Detail({ row: r, now, user, run, write }) {
 mount(
   {
     name: 'VyperPad',
-    icon: IconHexagonLetterV,
+    icon: IconStack2,
     nav: '发起预售',
     list: '预售市场',
     sub: '代币发行',
-    eyebrow: 'Token launchpad',
-    title: '满额发币，未满退款',
-    intro: '把代币分成固定份额。合约保管认购款，售罄后参与者就能领币。',
-    stamp: '01  /  Fixed price',
+    eyebrow: 'Token Launchpad',
+    lines: ['发起你的', '代币预售'],
+    cta: '发起预售',
+    duration: '00:40',
+    intro: '设定份额与期限，一键部署 ERC-20 代币。售罄后即可领币，未达标可取回认购款。',
     status,
     create: 'launch',
     help: [

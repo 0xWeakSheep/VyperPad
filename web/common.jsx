@@ -2,6 +2,11 @@ import { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
   IconArrowRight,
+  IconArrowUpRight,
+  IconPlayerPlayFilled,
+  IconPlayerPause,
+  IconListDetails,
+  IconPlus,
   IconChevronDown,
   IconCopy,
   IconWallet,
@@ -12,7 +17,7 @@ import {
   IconLink,
   IconCube,
 } from '@tabler/icons-react'
-import { draw } from './art.js'
+import { Scene } from './scene.jsx'
 import './style.css'
 export const people = ['林舟', '小满', '阿岚']
 export const short = (x) => x.slice(0, 6) + '…' + x.slice(-4)
@@ -86,12 +91,45 @@ export function download(name, data) {
   a.click()
   setTimeout(() => URL.revokeObjectURL(url), 2000)
 }
-function Art() {
-  const ref = useRef(null)
+function useMotion() {
+  const [system, setSystem] = useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches)
+  const [paused, setPaused] = useState(() => localStorage.getItem('pauseMotion') === 'yes')
   useEffect(() => {
-    draw(ref.current.getContext('2d'))
+    const query = matchMedia('(prefers-reduced-motion: reduce)')
+    function sync() {
+      setSystem(query.matches)
+    }
+    query.addEventListener('change', sync)
+    return () => query.removeEventListener('change', sync)
   }, [])
-  return <canvas ref={ref} width="1100" height="740" aria-hidden="true" />
+  return {
+    moving: !paused && !system,
+    system,
+    toggle() {
+      localStorage.setItem('pauseMotion', paused ? 'no' : 'yes')
+      setPaused(!paused)
+    },
+  }
+}
+
+function Trailer({ dialog }) {
+  const video = useRef(null)
+  return (
+    <dialog
+      className="trailer"
+      ref={dialog}
+      aria-label="中文操作演示"
+      onClose={() => video.current.pause()}
+      onClick={(e) => {
+        if (e.target === dialog.current) dialog.current.close()
+      }}
+    >
+      <button className="close" aria-label="关闭演示" onClick={() => dialog.current.close()}>
+        <IconX size={22} />
+      </button>
+      <video controls playsInline preload="none" ref={video} src="/demo.mp4" />
+    </dialog>
+  )
 }
 async function rpc(actor, action = 'state', args = []) {
   const r = await fetch('/api', {
@@ -110,11 +148,26 @@ export function mount(cfg, Create, Detail) {
       [error, setError] = useState(''),
       [notice, setNotice] = useState(''),
       [tx, setTx] = useState(null)
-    const [screen, setScreen] = useState(location.hash.slice(1) || 'new'),
+    const [screen, setScreen] = useState(location.hash.slice(1) || 'home'),
       [clock, setClock] = useState(0)
+    const trailer = useRef(null)
+    const { moving, system, toggle } = useMotion()
+    const home = screen === 'home'
+    useEffect(() => {
+      window.scrollTo(0, 0)
+    }, [screen])
+    function play() {
+      const modal = trailer.current
+      modal.showModal()
+      modal
+        .querySelector('video')
+        .play()
+        .catch(() => {})
+    }
     const dialog = useRef(null),
       actor = state?.actor ?? +(sessionStorage.getItem('actor') || 0)
     function go(v) {
+      setClock(Date.now())
       location.hash = String(v)
       setScreen(String(v))
       setError('')
@@ -142,12 +195,15 @@ export function mount(cfg, Create, Detail) {
     useEffect(() => {
       run(() => refresh())
       const hash = () => {
-        setScreen(location.hash.slice(1) || 'new')
+        setClock(Date.now())
+        setScreen(location.hash.slice(1) || 'home')
         setError('')
         setNotice('')
       }
       window.addEventListener('hashchange', hash)
-      const timer = setInterval(() => setClock(Date.now()), 500)
+      const timer = setInterval(() => {
+        if (!document.hidden && /^#(list|\d+)$/.test(location.hash)) setClock(Date.now())
+      }, 500)
       return () => {
         clearInterval(timer)
         window.removeEventListener('hashchange', hash)
@@ -181,21 +237,25 @@ export function mount(cfg, Create, Detail) {
     const props = { state, actor, now, api, user, run, go, write, row, busy }
     const Logo = cfg.icon
     return (
-      <>
+      <div className={'app ' + (home ? 'home' : 'work') + (moving ? ' moving' : ' still')}>
+        <Scene moving={moving} />
         <header>
           <nav>
-            <button className="brand" onClick={() => go('new')}>
+            <button className="brand" aria-label={cfg.name + ' 首页'} onClick={() => go('home')}>
               <i>
                 <Logo size={24} stroke={2.2} />
               </i>
               {cfg.name}
             </button>
             <div className="menu">
+              <button className={home ? 'active' : ''} onClick={() => go('home')}>
+                首页
+              </button>
               <button className={screen === 'new' ? 'active' : ''} onClick={() => go('new')}>
                 {cfg.nav}
               </button>
               <button
-                className={screen !== 'new' ? 'active' : ''}
+                className={row || isList ? 'active' : ''}
                 onClick={() =>
                   run(async () => {
                     await refresh()
@@ -203,11 +263,15 @@ export function mount(cfg, Create, Detail) {
                   })
                 }
               >
-                {cfg.list} <b>{state.rows.length}</b>
+                {cfg.list} {state.rows.length > 0 && <b>{state.rows.length}</b>}
               </button>
             </div>
             <div className="grow" />
-            <button className="guide" onClick={() => dialog.current.showModal()}>
+            <button
+              className="guide"
+              aria-label="使用说明"
+              onClick={() => dialog.current.showModal()}
+            >
               <IconHelpCircle size={18} />
               使用说明
             </button>
@@ -234,77 +298,113 @@ export function mount(cfg, Create, Detail) {
             </div>
           </nav>
         </header>
-        <main>
-          <div className="hero">
+
+        {home ? (
+          <main className="hero">
             <div className="caption">
-              <div className="kicker">{cfg.eyebrow}</div>
-              <h1>{cfg.title}</h1>
+              <div className="kicker">
+                <i />
+                {cfg.eyebrow}
+              </div>
+              <h1>
+                <span>
+                  <strong>{cfg.lines[0]}</strong>
+                </span>
+                <span>
+                  <strong>{cfg.lines[1]}</strong>
+                </span>
+              </h1>
               <p>{cfg.intro}</p>
-            </div>
-            <Art />
-            <div className="stamp">{cfg.stamp}</div>
-          </div>
-          <section>
-            <div className="sectionTop">
-              <span className="tag">
-                {screen === 'new'
-                  ? cfg.sub
-                  : isList
-                    ? cfg.list
-                    : '#' + String(screen).padStart(3, '0')}
-              </span>
-              {row ? (
-                <div className="tools">
-                  <Copy value={location.origin + '/#' + row.id}>
-                    <IconLink size={15} />
-                    复制链接
-                  </Copy>
-                  <button aria-label="刷新" onClick={() => run(() => refresh(), '数据已刷新')}>
-                    <IconRefresh size={17} />
-                  </button>
-                </div>
-              ) : isList ? (
-                <button onClick={() => go('new')}>+ {cfg.nav}</button>
-              ) : (
-                <button onClick={() => go('list')}>
-                  {cfg.list} <IconArrowRight size={16} />
+              <div className="actions">
+                <button className="start" onClick={() => go('new')}>
+                  {cfg.cta}
+                  <IconArrowUpRight size={21} stroke={1.9} />
                 </button>
-              )}
+                <button className="watch" onClick={play}>
+                  <i>
+                    <IconPlayerPlayFilled size={13} />
+                  </i>
+                  观看演示 <small>{cfg.duration}</small>
+                </button>
+              </div>
+              {error && <p role="alert">{error}</p>}
             </div>
-            <fieldset disabled={busy}>
-              {screen === 'new' ? (
-                <Create {...props} />
-              ) : row ? (
-                <Detail key={screen + '-' + actor} {...props} />
-              ) : (
-                <>
-                  <h2>{cfg.list}</h2>
-                  {!state.rows.length ? (
-                    <div className="empty">
-                      {isList ? '这里还没有记录。' : '未找到这条记录。'}
-                      <button onClick={() => go('new')}>
-                        {cfg.nav} <IconArrowRight size={16} />
-                      </button>
-                    </div>
-                  ) : (
-                    <div className="rows">
-                      {state.rows.map((r) => (
-                        <button key={r.id} onClick={() => go(r.id)}>
-                          <span>#{r.id}</span>
-                          <strong>{r.label || r.title}</strong>
-                          <small>{cfg.status(r, now)}</small>
-                          <IconArrowRight size={18} />
+          </main>
+        ) : (
+          <main className="workspace">
+            <section key={screen} aria-busy={busy}>
+              <div className="sectionTop">
+                <span className="tag">
+                  {screen === 'new'
+                    ? cfg.sub
+                    : isList
+                      ? state.rows.length + ' 条记录'
+                      : '#' + String(screen).padStart(3, '0')}
+                </span>
+                {row ? (
+                  <div className="tools">
+                    <Copy value={location.origin + '/#' + row.id}>
+                      <IconLink size={15} />
+                      复制链接
+                    </Copy>
+                    <button aria-label="刷新" onClick={() => run(() => refresh(), '数据已刷新')}>
+                      <IconRefresh size={17} />
+                    </button>
+                  </div>
+                ) : isList ? (
+                  <button onClick={() => go('new')}>
+                    <IconPlus size={16} />
+                    {cfg.nav}
+                  </button>
+                ) : (
+                  <button
+                    onClick={() =>
+                      run(async () => {
+                        await refresh()
+                        go('list')
+                      })
+                    }
+                  >
+                    {cfg.list} <IconArrowRight size={16} />
+                  </button>
+                )}
+              </div>
+              <fieldset disabled={busy}>
+                {screen === 'new' ? (
+                  <Create {...props} />
+                ) : row ? (
+                  <Detail key={screen + '-' + actor} {...props} />
+                ) : (
+                  <>
+                    <h2>{cfg.list}</h2>
+                    {!state.rows.length ? (
+                      <div className="empty">
+                        <IconListDetails size={38} stroke={1.2} />
+                        {isList ? '这里还没有记录。' : '未找到这条记录。'}
+                        <button onClick={() => go('new')}>
+                          {cfg.nav} <IconArrowRight size={16} />
                         </button>
-                      ))}
-                    </div>
-                  )}
-                </>
-              )}
-            </fieldset>
-            {busy && <div className="pending" />}
-            {error && <p role="alert">{error}</p>}
-          </section>
-        </main>
+                      </div>
+                    ) : (
+                      <div className="rows">
+                        {state.rows.map((r) => (
+                          <button key={r.id} onClick={() => go(r.id)}>
+                            <span>#{r.id}</span>
+                            <strong>{r.label || r.title}</strong>
+                            <small>{cfg.status(r, now)}</small>
+                            <IconArrowRight size={18} />
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </>
+                )}
+              </fieldset>
+              {busy && <div className="pending" />}
+              {error && <p role="alert">{error}</p>}
+            </section>
+          </main>
+        )}
         <footer>
           <span>
             <i /> 本地开发链 <em>·</em> Anvil 31337
@@ -312,28 +412,51 @@ export function mount(cfg, Create, Detail) {
           <span>
             <IconCube size={15} /> 合约 <Copy value={state.address} />
           </span>
-          {tx ? (
-            <span className="receipt">
+          {tx && !home && (
+            <span key={tx.hash} role="status" className="receipt">
               <IconCircleCheck size={16} />
               交易已确认 <Copy value={tx.hash} />
             </span>
-          ) : (
-            <span>仅使用测试资产</span>
           )}
+          <div className="motionGroup">
+            <span className="testLabel">仅使用测试资产</span>
+            {system ? (
+              <span>已减少动态效果</span>
+            ) : (
+              <button
+                className="motion"
+                onClick={toggle}
+                aria-label={moving ? '暂停动效' : '开启动效'}
+              >
+                <span className="wave" aria-hidden="true">
+                  <i />
+                  <i />
+                  <i />
+                  <i />
+                  <i />
+                </span>
+                {moving ? '动效开启' : '动效关闭'}
+                {moving ? <IconPlayerPause size={13} /> : <IconPlayerPlayFilled size={12} />}
+              </button>
+            )}
+          </div>
         </footer>
         {notice && (
           <div className="toast" role="status">
             {notice}
           </div>
         )}
-        <dialog ref={dialog}>
+        <Trailer dialog={trailer} />
+        <dialog ref={dialog} aria-label="使用说明">
           <button className="close" aria-label="关闭" onClick={() => dialog.current.close()}>
             <IconX size={20} />
           </button>
           <h2>如何使用 {cfg.name}</h2>
-          {cfg.help.map((t) => (
-            <p key={t}>{t}</p>
-          ))}
+          <ol>
+            {cfg.help.map((t) => (
+              <li key={t}>{t}</li>
+            ))}
+          </ol>
           <p>右上角可切换三个演示账户。操作只在本机有效，请勿使用真实资金或敏感信息。</p>
           <Info
             items={[
@@ -343,7 +466,7 @@ export function mount(cfg, Create, Detail) {
             ]}
           />
         </dialog>
-      </>
+      </div>
     )
   }
   createRoot(document.querySelector('#root')).render(<App />)
