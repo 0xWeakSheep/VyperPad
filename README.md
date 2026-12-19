@@ -8,14 +8,20 @@
 
 ## 本地运行
 
-准备 [Node.js](https://nodejs.org/) 22 以上版本与 [Foundry 的 Anvil](https://getfoundry.sh/anvil/overview/)，确保终端里能执行 `anvil --version`。本项目在 Node 24 和 Anvil 1.3.5 上验证过。进入本仓库后运行
+先下载并完整解压项目，再从仓库根目录启动。只需要这个仓库。
 
-```sh
-npm ci
-npm start
-```
+| 平台 | 双击文件 | 在仓库目录中执行的等效命令 |
+| --- | --- | --- |
+| macOS（Apple 芯片或 Intel） | [start-mac.command](start-mac.command) | `bash ./start-mac.command` |
+| Windows 10/11 x64 | [start-windows.bat](start-windows.bat) | `.\start-windows.bat` |
 
-打开 [本地应用](http://127.0.0.1:4311)。服务自动构建页面并启动独立的本地 EVM，首次启动会部署合约，无需配置 RPC、钱包插件、私钥或其他仓库。按 Ctrl+C 停止。首次安装依赖需要网络。
+首次启动请保持联网。脚本优先使用已有的 Node.js 22+ 和 npm。缺少可用版本时，脚本会下载 [Node.js 官方便携包](https://nodejs.org/dist/v24.24.0/)，核对 SHA-256，再解压到项目的 `.runtime/`。项目依赖和适配本机的 Anvil 由 npm 安装，无需管理员权限或全局安装 Foundry。Vyper 合约已经编译好，运行时不需要 Python、钱包或真实资金。
+
+启动完成后会自动打开 [本地应用](http://127.0.0.1:4311)。请保持终端窗口开启，按 **Ctrl+C** 停止。再次启动会复用依赖和本地链数据。如果应用已经启动，双击只会再次打开页面。
+
+- 如果 Mac 解压后丢失执行权限，可在项目目录里执行 `bash ./start-mac.command`，或用 `chmod +x start-mac.command` 恢复双击。
+- 如果 Windows 提示下载或解压失败，请检查目录写入权限和网络，也可以安装 [Node.js 22+ x64](https://nodejs.org/) 后重试。路径建议简短。
+- 已有 Node.js 22+ 和 npm 时，两种系统也可以直接运行 `npm run demo`。手动安装和构建仍支持 `npm ci` 后执行 `npm start`。需要禁用自动打开页面时，设置环境变量 `DEMO_OPEN=0`。
 
 ### 第一次体验
 

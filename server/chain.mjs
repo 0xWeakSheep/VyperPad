@@ -1,3 +1,4 @@
+import { anvilCommand } from '../scripts/anvil.mjs'
 import { spawn } from 'node:child_process'
 import fs from 'node:fs'
 import { createPublicClient, createWalletClient, http, getAddress } from 'viem'
@@ -8,7 +9,7 @@ export const artifact = (name) => JSON.parse(fs.readFileSync('artifacts/' + name
 export async function startChain(dir) {
   // Use an OS-assigned RPC port. Never attach to an existing wallet or public RPC.
   const proc = spawn(
-    'anvil',
+    anvilCommand(),
     ['--port', '0', '--host', '127.0.0.1', '--no-cors', '--hardfork', 'cancun'],
     { stdio: ['ignore', 'pipe', 'inherit'] },
   )

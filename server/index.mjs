@@ -28,7 +28,7 @@ async function state(actor) {
   )
   return { rows, accounts, actor, balance: formatEther(balance), block, address, now: now() }
 }
-const server = createServer(async (req, res) => {
+export const server = createServer(async (req, res) => {
   res.setHeader('Cache-Control', 'no-store')
   res.setHeader('X-Content-Type-Options', 'nosniff')
   res.setHeader(

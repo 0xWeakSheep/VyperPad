@@ -9,3 +9,4 @@ dist/
 *.aiff
 SecretBox-*.json
 BlindBid-*.json
+.runtime/
