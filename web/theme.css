@@ -1,0 +1,2 @@
+:root{--page:#f4f6f0;--ink:#1c291c;--muted:#657160;--line:#dce1d6;--wash:#edf4e4;--field:#fbfcf8;--accent:#487022;--button:#20331e;--buttonText:#ddff89;--hero:#192b1d;--glow:#d5fa80;--light:#f5faea}
+.marks{display:flex;gap:6px}.marks button{background:var(--wash);border-radius:10px;height:46px;flex:1}.marks [aria-pressed=true]{background:#d3fa75;outline:1px solid #779e24}.marks svg{max-width:80%}progress{width:100%;height:11px;accent-color:#5c9411}

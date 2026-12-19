@@ -10,7 +10,8 @@
     "compile": "node scripts/compile.mjs",
     "build": "node scripts/build.mjs",
     "start": "npm run build && node server/index.mjs",
-    "test": "node --test tests/*.test.mjs"
+    "test": "node --test tests/*.test.mjs",
+    "pretest": "npm run build"
   },
   "dependencies": {
     "viem": "2.58.14",

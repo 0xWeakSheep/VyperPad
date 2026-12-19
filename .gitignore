@@ -4,3 +4,8 @@ dist/
 .DS_Store
 .local/
 *.log
+.venv/
+*.key
+*.aiff
+SecretBox-*.json
+BlindBid-*.json
